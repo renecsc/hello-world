@@ -1,6 +1,6 @@
 # Swap2-Native memory work for the Mali-G720 (12 GB): plan
 
-Base: mamcjr/Swap2-Native 0.2.1 (55bc818). Fork: renecsc/Swap2-Native (pending). Work branch there, never main.
+Base: mamcjr/Swap2-Native 0.2.2 (fb87554; was 0.2.1, 55bc818). Fork: renecsc/Swap2-Native (pending). Work branch there, never main.
 Build and install: the user's Arch via Remote Control (this cloud container cannot reach dl.google.com, the .NET or python.org downloads).
 
 ## Changes, in order
@@ -17,9 +17,7 @@ Build and install: the user's Arch via Remote Control (this cloud container cann
    - Needed: the dense upload path (`upload_`, `upload_mt`, row re-uploads, `bc_copy`) must read guest level `lv + im->base`, not `lv`.
    - Eligible: CPU-backed sampled textures only (no COMPRESSIBLE/IMAGE/LINEAR, no render targets, not 3D), levels >= 2, size over a threshold (e.g. 4 MiB of level 0).
    - Env: `DM_VK_TEX_DROP_MB` (0 = off), `DM_VK_TEX_MAX_DIM`.
-5. **Port Peanuts Native's part join** (`vka_mem.c`: `join_cap`, `join_queue`, `join_placed`, `vka_mem_join_due` from `vka_rp_sub_begin`, `DM_VK_PLACE_JOIN_MB`).
-   - Peanuts is MIT, so the code can be copied with credit.
-   - Then 64 MiB parts work without the black screen, and the ~1.6 GiB of placed pools should shrink.
+5. ~~Port the part join~~: **done upstream in 0.2.2** (Banana Native's join, `DM_VK_PLACE_JOIN_MB`, default 256). 0.2.2 also purges the allocator after prewarm (`DM_VK_PREWARM_PURGE`) and needs a kill from outside twice before a pipeline is marked deadly. First test 0.2.2 without `DM_VK_PLACE_PART_MB=512`.
 
 ## Test
 
