@@ -5,14 +5,14 @@ Build and install: the user's Arch via Remote Control (this cloud container cann
 
 ## Changes, in order
 
-1. **Image cache idle age in time** (`dm/gfx/vk_android/vka_texlimit.h`, `vka_tex.c` ~1635).
+1. **[upstream, next version]** Image cache idle age in time (`dm/gfx/vk_android/vka_texlimit.h`, `vka_tex.c` ~1635).
    - Today `VKTL_IDLE_FRAMES=60` is counted in frames. At 0.1 fps during a load, that is 10 minutes.
    - Add a time floor/ceiling (e.g. `DM_VK_IMG_IDLE_MS`): an image goes once it is unused for N frames **or** M ms, whichever comes first, with a minimum of a few frames (`VKTL_KEEP_FRAMES`).
-2. **MemAvailable emergency trigger where PSI is not readable** (`vka_tex.c` ~1494–1503, `vktl_fault_psi`).
+2. **[upstream, next version]** MemAvailable emergency trigger (evict when under the RAM reserve, 1/8 of RAM on 12 GB) (`vka_tex.c` ~1494–1503, `vktl_fault_psi`).
    - The major-fault stand-in stayed at 4.5–7.2 % with 3 GiB swapped. Its shrink mark is 15 %.
    - Add: MemAvailable under `DM_VK_IMG_AVAIL_MIN_MB` (default ~900 on 12 GB) counts as hard pressure (short idle age).
 3. **Don't evict again an image remade recently** (churn guard measured in time).
-4. **Drop the finest mip of large sampled textures under low RAM** (Hookshot's low-VRAM rule as an idea, reimplemented: Hookshot is GPL, Swap2 is MIT).
+4. **Drop the finest mip of large sampled textures under low RAM** (upstream has decoded BC on Arm's driver on its Mali list; PanVK textures not covered) (Hookshot's low-VRAM rule as an idea, reimplemented: Hookshot is GPL, Swap2 is MIT).
    - `img_create_` already supports `base` (an image starting at a coarser level; used for sparse textures, `vka_tex.c` ~440–560). Views already map texture levels to image levels (~2380).
    - Needed: the dense upload path (`upload_`, `upload_mt`, row re-uploads, `bc_copy`) must read guest level `lv + im->base`, not `lv`.
    - Eligible: CPU-backed sampled textures only (no COMPRESSIBLE/IMAGE/LINEAR, no render targets, not 3D), levels >= 2, size over a threshold (e.g. 4 MiB of level 0).
