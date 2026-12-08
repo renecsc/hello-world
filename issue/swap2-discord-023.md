@@ -18,4 +18,9 @@
 
 **Arm driver:** the AHB alias is fine, but decoded BC pushes images to 3.8 GB → OOM, as expected.
 
-Waiting for the MemAvailable eviction. Happy to test it. Logs are on the GitHub issue.
+Waiting for the MemAvailable eviction. Happy to test it.
+
+Logs attached:
+• `-20261207-190943`: Arm driver, defaults
+• `-20261207-200800`: PanVK, prewarm on
+• `-20261207-215006`: PanVK, prewarm off (the stall)
