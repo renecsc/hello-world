@@ -28,3 +28,17 @@ Build and install: the user's Arch via Remote Control (this cloud container cann
 
 zsh, cmake, ninja, JDK 17, .NET 10 SDK, Python 3, Android SDK (compileSdk 36) + NDK 28.2.13676358. Gradle 8.14.3 comes with the wrapper.
 Stage: `peanuts/scripts/ondevice-stage.sh` (from Peanuts) shows the Linux route for `android/ondevice/build.sh`.
+
+## Status after the developer's reply (2026-12-08), next build (not out yet)
+
+- Arm driver: texture pool feedback works there through placeholders (0.2.3 made an image for every registered texture: 4,958).
+- MemAvailable eviction: RAM short → images idle 2 frames evicted, plus a 10 s bound. Covers items 1–2.
+- Prewarm malloc: idle shader modules' SPIR-V given back after 30 s (`DM_VK_MOD_IDLE_S`).
+- Slow pipeline library lines name the shaders.
+- Still open on our side: item 3 (churn guard) and item 4 (top-mip drop on PanVK). Measure on the next build before writing code.
+
+## Test plan for the next build
+
+1. PanVK, rebooted, wait 3–5 min. Env: `DM_VK_DISPATCH_SKIP_KEY=1bba09ec4bc8ff67` only (try defaults for prewarm, slots and image idle).
+2. If it stalls: add `PSO_SLOTS=1`, `PREPARE_SLOTS=1`, `PREWARM=0`.
+3. Arm driver, defaults: images and BC decode against 3.8 GB.
