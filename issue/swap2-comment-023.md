@@ -20,7 +20,7 @@ Suggestion: on low-RAM devices, stop or pause the background prewarm once the bo
 **3. The stall in the forest, with prewarm off** (`PSO_SLOTS=1`, `PREPARE_SLOTS=1`, `PREWARM=0`, skip key, `IMG_IDLE=30`, `IMG_FUTILE=0`; available 5,604 MiB at start):
 - The forest runs at ~2–6 fps. After ~2.5 minutes, frames stop (last at 157 s), and I closed it two minutes later.
 - At that point: images 2,668–2,695 MiB (GPU-written ~1.1 GiB), pools 1,271 MiB, process resident 150–310 MiB with 2.9–3.2 GiB swapped, available 520–850 MiB. The pressure stand-in reads 3.3 %.
-- `graphics pipeline library (pre-rasterization) took 63448 ms`, with `compiler 2 active/1 queued` in the census, and malloc rising from 0.5 to 1.1 GiB. So a pipeline compile that thrashes in swap seems to be what the frame ended up waiting for.
+- `graphics pipeline library (pre-rasterization) took 63448 ms`, with `compiler 2 active/1 queued` in the census, and malloc rising from 0.5 to 1.1 GiB. So a pipeline compile that thrashes in swap seems to be what the frame ended up waiting for. That line doesn't name the shader, and no `long compile:` line follows it. Could the library line carry the shader key, as the whole-pipeline line does?
 
 So the join helps, but images are still the part over the limit. I'll test the MemAvailable eviction and time-based ageing as soon as they are out.
 
